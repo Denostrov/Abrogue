@@ -27,6 +27,7 @@ enum class WeaponType
     eClub,
     eDagger
 };
+
 /*
  * Enum for controls mapped to player input
  */
@@ -53,6 +54,7 @@ enum class InputControlType
     eStepTime,
     COUNT
 };
+
 /*
  * Enum for empty GUI
  */
@@ -135,6 +137,7 @@ public:
     static constexpr PackedColor nutritionBackgroundColor{Color::pack(16, 16, 128, 255)};
     static constexpr PackedColor nutritionHoverColor{Color::pack(32, 32, 160, 255)};
 };
+
 /*
  * Class for drawing lines when debugging
  */
@@ -161,6 +164,7 @@ public:
 private:
     QuadReference<QuadLayer::eEntity> quad;
 };
+
 /*
  * Class for handling attacks and dealing damage
  */
@@ -196,6 +200,7 @@ private:
 
     QuadReference<QuadLayer::eMapOverlay> damageReference;
 };
+
 /*
  * Class for handling animating objects
  */
@@ -254,6 +259,7 @@ private:
     std::int64_t timeDirection{-1};
     bool isFinished{true};
 };
+
 /*
  * Class for handling movement and collisions
  */
@@ -306,6 +312,9 @@ private:
     double movementDirectionX{}, movementDirectionY{}; // Unscaled directions of applied movement forces
 };
 
+/*
+ * Classes for handling item storage and interactions
+ */
 struct ItemData
 {
     enum class Type
@@ -333,9 +342,6 @@ struct ItemData
     Type type{Type::COUNT};
     std::int64_t level{};
 };
-/*
- * Item - class for handling items
- */
 class Item
 {
 public:
@@ -359,6 +365,7 @@ private:
     PhysicsComponent physics;
     QuadReference<QuadLayer::eItem> quad;
 };
+
 /*
  * Class for handling user input
  */
@@ -389,7 +396,8 @@ private:
 
     InputControlType changingControlType{InputControlType::COUNT};
 };
-export inline InputHandler inputHandler;
+export InputHandler inputHandler;
+
 /*
  * Class for storing and updating configuration options
  */
@@ -459,7 +467,8 @@ private:
                                                                                   SDL_SCANCODE_KP_7,
                                                                                   SDL_SCANCODE_KP_8};
 };
-inline Configuration configuration;
+Configuration configuration;
+
 /*
  * Class for handling gameplay area
  */
@@ -588,7 +597,8 @@ private:
 
     FixedVector<Item, 256> items;
 };
-inline Map map;
+Map map;
+
 /*
  * Class for handling the main character
  */
@@ -650,7 +660,8 @@ public:
 
     QuadReference<QuadLayer::eEntity> quadReference;
 };
-inline Player player;
+Player player;
+
 /*
  * Class for handling spawning of enemies
  */
@@ -718,7 +729,8 @@ private:
 
     bool isDrawDebug{};
 };
-inline EnemyHandler enemyHandler;
+EnemyHandler enemyHandler;
+
 /*
  * Class for handling game initialization and logic
  */
@@ -768,7 +780,7 @@ private:
 
     State state{};
 };
-export inline Game game;
+export Game game;
 
 
 /*
@@ -1206,16 +1218,13 @@ private:
  */
 
 /*
- * Enum for discovery labels
+ * Class for a popup menu with discovered items
  */
 enum class DiscoveriesLabelType
 {
     eTitle,
     COUNT
 };
-/*
- * Class for a popup menu with discovered items
- */
 class Discoveries : public ScreenComponent<Discoveries, DiscoveriesLabelType>
 {
 public:
@@ -1223,7 +1232,7 @@ public:
 };
 
 /*
- * Enum for pause menu buttons
+ * Class for pause menu
  */
 enum class PauseMenuButtonType
 {
@@ -1233,9 +1242,6 @@ enum class PauseMenuButtonType
     eSaveAndQuit,
     COUNT
 };
-/*
- * Class for pause menu
- */
 class PauseMenu : public ScreenComponent<PauseMenu, EmptyEnumType, PauseMenuButtonType>
 {
 public:
@@ -1246,7 +1252,7 @@ public:
 };
 
 /*
- * Enum for main menu buttons
+ * Class for main menu screen
  */
 enum class MainMenuButtonType
 {
@@ -1255,9 +1261,6 @@ enum class MainMenuButtonType
     eQuitToDesktop,
     COUNT
 };
-/*
- * Class for main menu screen
- */
 class MainMenu : public ScreenComponent<MainMenu, EmptyEnumType, MainMenuButtonType, EmptyEnumType, QuadLayer::eMapOverlay>
 {
 public:
@@ -1267,6 +1270,9 @@ public:
     void onButtonRightClicked(ButtonType type) const {}
 };
 
+/*
+ * Class for play area
+ */
 enum class PlayAreaLabelType
 {
     eGold,
@@ -1297,9 +1303,6 @@ enum class PlayAreaTabButtonType
     eMenu,
     COUNT
 };
-/*
- * Class for play area
- */
 class PlayArea : public ScreenComponent<PlayArea, PlayAreaLabelType, PlayAreaButtonType, PlayAreaTabButtonType, QuadLayer::eMap>
 {
 public:
@@ -1321,7 +1324,7 @@ public:
 };
 
 /*
- * Enum for game over labels
+ * Class for a popup screen with game over text
  */
 enum class GameOverLabelType
 {
@@ -1329,9 +1332,6 @@ enum class GameOverLabelType
     ePressSpace,
     COUNT
 };
-/*
- * Class for a popup screen with game over text
- */
 class GameOver : public ScreenComponent<GameOver, GameOverLabelType>
 {
 public:
@@ -1343,7 +1343,7 @@ public:
 };
 
 /*
- * Enum for debug menu buttons
+ * Class for a popup menu with debugging options
  */
 enum class DebugMenuButtonType
 {
@@ -1355,9 +1355,6 @@ enum class DebugMenuButtonType
     eShowEnemies,
     COUNT
 };
-/*
- * Class for a popup menu with debugging options
- */
 class DebugMenu : public ScreenComponent<DebugMenu, EmptyEnumType, DebugMenuButtonType>
 {
 public:
@@ -1375,6 +1372,9 @@ public:
     void refreshLabels();
 };
 
+/*
+ * Class for an options menu
+ */
 enum class OptionsMenuLabelType
 {
     eControls,
@@ -1401,9 +1401,6 @@ enum class OptionsMenuButtonType
     eResetToDefault,
     COUNT
 };
-/*
- * Class for an options menu
- */
 class OptionsMenu : public ScreenComponent<OptionsMenu, OptionsMenuLabelType, OptionsMenuButtonType>
 {
 public:
@@ -1513,16 +1510,13 @@ private:
     Background popupBackground;      // Semi transparent black box behind popup screens
     Label<QuadLayer::eMap> fpsLabel; // Debug label for showing fps
 };
-inline GUI gui;
+GUI gui;
 
 
 /*
  * Definitions of class methods
  */
 
-/*
- * Weapon implementation
- */
 void Weapon::init(WeaponType newType, Color newColor, std::int64_t newDamage, double newAttackTime, bool friendly)
 {
     type = newType;
@@ -1605,9 +1599,7 @@ void Weapon::startAttack(double positionX, double positionY, double targetPositi
         weaponReference.clear();
     weaponReference.init(weaponData);
 }
-/*
- * PhysicsComponent implementation
- */
+
 PhysicsComponent::PhysicsComponent(double x, double y, double leftScaleX, double rightScaleX, double topScaleY, double bottomScaleY) :
     x(x), y(y), leftScaleX(leftScaleX), rightScaleX(rightScaleX), topScaleY(topScaleY), bottomScaleY(bottomScaleY)
 {
@@ -1863,9 +1855,6 @@ FixedString<32> ItemData::getName() const
 
     return result;
 }
-/*
- * Item implementation
- */
 void Item::init(ItemData const& newData, double x, double y)
 {
     data = newData;
@@ -1907,9 +1896,7 @@ void Item::setVisible(bool visible)
     else
         quad = QuadReference<QuadLayer::eItem>{};
 }
-/*
- * InputHandler implementation
- */
+
 void InputHandler::update()
 {
     for (std::int32_t i = 0; i < releasedInputs.getSize(); i++)
@@ -2037,9 +2024,7 @@ void InputHandler::handleRelease(InputControlType input)
         game.setPlayerMovement(moveRight - moveLeft, moveDown - moveUp);
     }
 }
-/*
- * Configuration implementation
- */
+
 bool Configuration::init()
 {
     if (!loadOptions())
@@ -2530,9 +2515,7 @@ void Configuration::setInputControlScancode(InputControlType type, SDL_Scancode 
 
     gui.refreshScreens();
 }
-/*
- * Map implementation
- */
+
 Map::Tile::Tile(std::int64_t x, std::int64_t y, Type type) : type(type)
 {
     quad.init(QuadData{{Constants::mapOffset + x + 0.5f, y + 0.5f}, {Color::pack(0, 0, 0, 255), Color::pack(0, 0, 0, 255)}, info[(std::size_t)type].glyph});
@@ -3471,9 +3454,7 @@ void Map::calculateVisibilitySectorDebug(std::int64_t currentCellY, std::int64_t
         currentCellY += directionY;
     }
 }
-/*
- * Player implementation
- */
+
 Player::Player(double velocity) : PhysicsComponent(40.5, 33.5, 0.4, 0.4, 0.32, 0.4)
 {
     auto [x, y] = getPosition();
@@ -3667,9 +3648,7 @@ void Player::setNutrition(std::int64_t newNutrition)
 
     gui.setPlayerNutrition(nutrition / 100.0);
 }
-/*
- * EnemyHandler implementation
- */
+
 EnemyHandler::Enemy::Enemy(EnemyData const& data, double positionX, double positionY, State initialState, bool isDrawDebug) :
     PhysicsComponent(positionX, positionY, 0.45, 0.45, 0.45, 0.45), color(data.color), state(initialState)
 {
@@ -3899,9 +3878,7 @@ void EnemyHandler::setDrawDebug(bool draw)
     for (auto& enemy : enemies)
         enemy.updateDrawDebug();
 }
-/*
- * Game implementation
- */
+
 bool Game::init()
 {
     if (!logger.init(displayErrorMessage))
@@ -4061,10 +4038,6 @@ bool Game::updateDraw(double deltaTime) const
     return renderEngine.drawFrame();
 }
 
-
-/*
- * PauseMenu implementation
- */
 void PauseMenu::init()
 {
     using enum ButtonType;
@@ -4085,9 +4058,7 @@ void PauseMenu::onButtonLeftClicked(ButtonType type) const
     else if (type == eAbandonGame || type == eSaveAndQuit)
         game.quitToMainMenu();
 }
-/*
- * MainMenu implementation
- */
+
 void MainMenu::init()
 {
     using enum MainMenuButtonType;
@@ -4107,9 +4078,7 @@ void MainMenu::onButtonLeftClicked(MainMenuButtonType type)
     else if (type == eQuitToDesktop)
         game.quitToDesktop();
 }
-/*
- * PlayArea implementation
- */
+
 void PlayArea::init()
 {
     using enum ButtonType;
@@ -4256,9 +4225,7 @@ void PlayArea::refreshLabels()
     tabButtons[TabButtonType::eDiscoveries].setText(labelText.fill("Discoveries"sv, configuration.getInputControlName(InputControlType::eDiscoveries)));
     tabButtons[TabButtonType::eMenu].setText(labelText.fill("Menu[ESC]"sv));
 }
-/*
- * GameOver implementation
- */
+
 void GameOver::init()
 {
     labels[LabelType::eGameOver].init(""sv, 58, 15);
@@ -4277,9 +4244,7 @@ void GameOver::refreshLabels()
 
     labels[LabelType::ePressSpace].setText(labelText.fill("Press [ESC] to quit"sv));
 }
-/*
- * DebugMenu implementation
- */
+
 void DebugMenu::init()
 {
     using enum ButtonType;
@@ -4344,9 +4309,7 @@ void DebugMenu::refreshLabels()
     buttons[eStopTime].setText(labelText.fill("Stop time"sv, configuration.getInputControlName(InputControlType::eStopTime)));
     buttons[eStepTime].setText(labelText.fill("Step time"sv, configuration.getInputControlName(InputControlType::eStepTime)));
 }
-/*
- * OptionsMenu implementation
- */
+
 void OptionsMenu::init()
 {
     using enum ButtonType;
@@ -4453,9 +4416,7 @@ void OptionsMenu::refreshLabels()
     for (auto i = (std::size_t)eMoveUp; i <= (std::size_t)eStepTime; i++)
         buttons[i].setPressed(false);
 }
-/*
- * GUI implementation
- */
+
 void GUI::init()
 {
     // Initialize all available screens

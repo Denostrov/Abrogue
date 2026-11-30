@@ -39,7 +39,12 @@ using optRef = std::optional<std::reference_wrapper<T>>;
 export template <class T>
 using optCRef = std::optional<std::reference_wrapper<T const>>;
 
-export template<class... Ts>
+// Helper tags
+export struct FillTag
+{};
+
+// Classes for storing heterogenous collections of objects
+export template <class... Ts>
 class Tuple
 {
     struct Storage;
@@ -59,7 +64,7 @@ class Tuple
 public:
     constexpr Tuple() = default;
     template <class... Args>
-    constexpr Tuple(Args&&... args) :data{std::forward<Args>(args)...}
+    constexpr Tuple(Args&&... args) : data{std::forward<Args>(args)...}
     {}
 
     template <class Self, auto I>
@@ -81,7 +86,9 @@ class EnumTuple
         {
             constexpr auto eVal = [:e:];
             if (eVal < Enum::COUNT)
-                member_specs.push_back(data_member_spec(^^T<eVal>, {.name = std::meta::identifier_of(e)}));
+                member_specs.push_back(data_member_spec(^^T<eVal>,
+                                                        {
+                                                            .name = std::meta::identifier_of(e)}));
         }
 
         std::meta::define_aggregate(^^Storage, member_specs);
@@ -91,7 +98,7 @@ class EnumTuple
 public:
     constexpr EnumTuple() = default;
     template <class... Args>
-    constexpr EnumTuple(Args&&... args) :data{std::forward<Args>(args)...}
+    constexpr EnumTuple(Args&&... args) : data{std::forward<Args>(args)...}
     {}
 
     template <Enum e, class Self>
@@ -101,9 +108,6 @@ public:
         return std::forward<Self>(self).data.[:field:];
     }
 };
-
-export struct FillTag
-{};
 
 // Class for logging errors and messages to files and console
 export class Logger
@@ -210,6 +214,7 @@ export struct Color
     std::uint8_t r{}, g{}, b{}, a{};
 };
 
+// Class for storing a fixed size collection of objects
 export template <class T, auto N>
 class Array
 {
@@ -286,7 +291,6 @@ public:
 private:
     T arr[size]{};
 };
-
 template <class... Args>
 Array(Args&&... args) -> Array<std::remove_cvref_t<decltype(args...[0])>, sizeof...(args)>;
 
@@ -543,15 +547,10 @@ private:
     char data[capacity]{};
     std::int64_t currentSize{};
 };
-
-// Deduction guides for char array and FixedString constructors
 template <auto StrSize>
 FixedString(char const (&str)[StrSize]) -> FixedString<StrSize - 1>;
 template <auto StrSize>
 FixedString(FixedString<StrSize> const& str) -> FixedString<StrSize>;
-
-// Specialization for std::format support
-// FixedString is equivalent to std::string_view
 export template <auto N>
 struct std::formatter<FixedString<N>, char>
 {
@@ -1306,7 +1305,9 @@ class BumpAllocator
 public:
     void* allocate(std::int64_t newSize)
     {
-        logger.extraAssert(newSize > 0, "BumpAllocator allocate(): allocation size must be > 0"sv);
+        if (newSize == 0)
+            newSize = alignof(std::max_align_t);
+
         logger.extraAssert(currentSize + newSize <= bufferSize, "BumpAllocator allocate(): not enough space for allocation"sv);
 
         void* result = &buffer[currentSize];
@@ -1322,15 +1323,21 @@ public:
 
     void* reallocate(void* old, std::int64_t newSize)
     {
+        std::int64_t oldIndex{};
         std::int64_t oldSize{};
         for (std::int64_t i = blocks.getSize() - 1; i >= 0; i--)
         {
             if (blocks[i].ptr != old)
                 continue;
 
+            oldIndex = i;
             oldSize = blocks[i].allocationSize;
         }
         logger.extraAssert(oldSize > 0, "BumpAllocator reallocate(): old pointer must be a valid allocation"sv);
+
+        blocks.erase(oldIndex);
+        if (newSize == 0)
+            return nullptr;
 
         auto result = allocate(newSize);
         std::memcpy(result, old, std::min(oldSize, newSize));

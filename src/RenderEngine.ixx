@@ -760,7 +760,7 @@ constexpr std::string_view enumToStr(VkPhysicalDeviceType physicalDeviceType)
     }
 }
 
-BumpAllocator<2097152, 4096> renderAllocator;
+BumpAllocator<2097152, 8192> renderAllocator;
 VKAPI_ATTR void* VKAPI_CALL renderAllocate(void*, size_t size, size_t, VkSystemAllocationScope) { return renderAllocator.allocate(size); }
 VKAPI_ATTR void* VKAPI_CALL renderReallocate(void*, void* pOriginal, size_t size, size_t, VkSystemAllocationScope)
 {
@@ -1998,7 +1998,7 @@ public:
 
         // Create window
         window = SDL_CreateWindow(fullAppName.getData(), windowWidth, windowHeight,
-                                  sdlWindowVulkan | sdlWindowResizable |
+                                  sdlWindowResizable |
                                       (state == State::eFullscreen      ? sdlWindowFullscreen
                                            : state == State::eMaximized ? sdlWindowMaximized
                                                                         : 0));
@@ -2007,9 +2007,9 @@ public:
 
         auto usableCenterX = displayUsableRect.x + displayUsableRect.w / 2;
         auto usableCenterY = displayUsableRect.y + displayUsableRect.h / 2;
-        if (auto topLeftX = usableCenterX - windowWidth / 2, topLeftY = usableCenterY - windowHeight / 2;
-            checkSDLError(SDL_SetWindowPosition(window, topLeftX, topLeftY)))
-            return false;
+        // if (auto topLeftX = usableCenterX - windowWidth / 2, topLeftY = usableCenterY - windowHeight / 2;
+        //     checkSDLError(SDL_SetWindowPosition(window, topLeftX, topLeftY)))
+        //     return false;
 
         if (checkSDLError(SDL_SyncWindow(window)))
             return false;
@@ -3132,8 +3132,8 @@ private:
         {
             auto const& storage = quadPool.getStorage<static_cast<QuadLayer>(i)>();
             auto poolSize = storage.data.getSize() * sizeof(QuadData);
-            std::memcpy(quadBuffer + totalSize, storage.data.getData(), poolSize);
-            totalSize += poolSize;
+            std::memcpy(quadBuffer + totalSize * sizeof(QuadData), storage.data.getData(), poolSize);
+            totalSize += storage.data.getSize();
         }
         return totalSize;
     }
